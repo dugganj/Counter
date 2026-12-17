@@ -5,6 +5,7 @@ rem Usage: Build.bat [app^|installer]   Builds Counter's installer, dist\Counter
 rem It builds the program folder with PyInstaller in the CounterPort environment, then the installer with Inno Setup 6.
 rem "app" builds only the program folder, dist\Counter; "installer" builds only the installer, from the dist\Counter already there.
 rem The release workflow builds in these two parts and signs the program folder in between. A build made here is unsigned.
+rem Set SIGNED_UNINSTALLER_DIR to a folder for a signed installer: Inno Setup writes the uninstaller there to be signed and stops, and uses it when run again.
 rem Set BUILD_CHECKONLY=1 to check the tools and stop.
 setlocal
 set "ROOT=%~dp0"
@@ -79,8 +80,10 @@ if not exist "%DIST_DIR%\Counter\Counter.exe" (
     goto fail
 )
 set /p VERSION=<"%BUILD_DIR%\version.txt"
+set "SIGNING="
+if defined SIGNED_UNINSTALLER_DIR set "SIGNING="/DSignedUninstallerDir=%SIGNED_UNINSTALLER_DIR%""
 echo Building the installer with Inno Setup...
-"%ISCC%" /Q "/DAppVersion=%VERSION%" "/DAppDir=%DIST_DIR%\Counter" "/DOutputDir=%DIST_DIR%" "/DLicencePage=%BUILD_DIR%\LicencePage.txt" "%APP_DIR%\installer\Counter.iss"
+"%ISCC%" /Q %SIGNING% "/DAppVersion=%VERSION%" "/DAppDir=%DIST_DIR%\Counter" "/DOutputDir=%DIST_DIR%" "/DLicencePage=%BUILD_DIR%\LicencePage.txt" "%APP_DIR%\installer\Counter.iss"
 if errorlevel 1 goto fail
 
 echo.

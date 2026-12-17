@@ -131,7 +131,7 @@ def unsignedFiles(folder):
 
 
 def copyUnsigned(folder, target):
-    # What SignPath is asked to sign: only the files nobody has signed, at their places in the folder (S11.7, S11.8).
+    # What Azure Artifact Signing is asked to sign: only the files nobody has signed, at their places in the folder (S11.7, S11.8).
     files = unsignedFiles(folder)
     for path in files:
         destination = target / path.relative_to(folder.resolve())
@@ -146,7 +146,7 @@ def putBack(signedDir, folder):
     for path in files:
         destination = folder / path.relative_to(signedDir)
         if not destination.exists():
-            raise ReleaseError(f"SignPath returned {path.relative_to(signedDir)}, which isn't in the program folder")
+            raise ReleaseError(f"{path.relative_to(signedDir)} was signed, but isn't in the program folder")
         shutil.copy2(path, destination)
     ret = files
     return ret
