@@ -31,14 +31,14 @@ RunCounter.bat
 ## Making a release
 
 1. Set `VERSION` in `counter/main.py`, and add that version's heading and notes to `CHANGELOG.md`.
-2. Commit, push, then push a tag such as `v11.1.0`.
+2. Commit, push, then push a tag such as `v1.0.0`.
 3. The **Release** workflow tests Counter, installs and uninstalls a test copy, builds the installer and attaches the installer to a **draft** release. Check the draft, then publish it by hand.
 
 Releases are unsigned until signing is set up, and say so.
 
 ## Codes in the comments
 
-Codes in comments such as `S10.26`, `D8.2` and `#35`, and "step 8", refer to the requirements, decisions, issues and steps of Counter's development before it was public. They aren't issues in this repository. Step 8 made Counter 8, and so on.
+Codes in comments such as `S10.26`, `D8.2` and `#35`, and "step 8", refer to the requirements, decisions, issues and steps of Counter's development before it was public. They aren't issues in this repository. Version numbers in comments, such as `10.0.2`, are from that time too: the numbering started again at 1.0.0 with the first public release.
 
 ## Privacy
 

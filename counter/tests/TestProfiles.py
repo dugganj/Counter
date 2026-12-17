@@ -609,7 +609,7 @@ class TestSettings(unittest.TestCase):
 
     def testMessageSaysWhyTheFileWasNotUsed(self):
         cases = [
-            ('{"sound": true, "lastProfile": "left-hand"}', "wasn't written by Counter 3 or later"),
+            ('{"sound": true, "lastProfile": "left-hand"}', "it has no format number"),
             ('{"format": "one"}', "its format number, 'one', isn't one Counter knows"),
             ('{"format": 0}', "its format number, 0, isn't one Counter knows"),
         ]

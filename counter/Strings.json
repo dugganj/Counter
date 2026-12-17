@@ -841,7 +841,7 @@
     "replacesIssued": "{section}: the read-only section issued by {source} in {name} is replaced by the one in the file, and no longer receives updates from {source}.",
     "becomesReadOnly": "{section}: the same as {name} has now, but it becomes read-only, issued by {source}. To change it later, you would make a personal copy.",
     "sameColumnTitle": "The same column, renamed?",
-    "sameColumnBody": "Columns made before Counter 8 have numbered IDs (col1, col2, …) that can mean different columns in different profiles. These IDs in the file are also used in {name}, by columns with other names:",
+    "sameColumnBody": "Columns made in early test versions of Counter have numbered IDs (col1, col2, …) that can mean different columns in different profiles. These IDs in the file are also used in {name}, by columns with other names:",
     "sameColumnItem": "{id}: {file} in the file, {profile} in {name}. Yes renames {profile} to {file}, and everything that uses it follows."
   },
   "importProblems": {

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Tetra Soft
 # SPDX-License-Identifier: Apache-2.0
-# Counter's release workflow. Pushing a version tag such as v11.0.0 tests and builds Counter on a
+# Counter's release workflow. Pushing a version tag such as v1.0.0 tests and builds Counter on a
 # GitHub-hosted Windows machine, has SignPath sign it once SignPath has accepted Counter, and attaches the
 # installer to a draft release. Publishing the draft is done by hand.
 name: Release
