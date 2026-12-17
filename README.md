@@ -31,7 +31,7 @@ RunCounter.bat
 ## Making a release
 
 1. Set `VERSION` in `counter/main.py`, and add that version's heading and notes to `CHANGELOG.md`.
-2. Commit, push, then push a tag such as `v11.0.0`.
+2. Commit, push, then push a tag such as `v11.1.0`.
 3. The **Release** workflow tests Counter, installs and uninstalls a test copy, builds the installer and attaches the installer to a **draft** release. Check the draft, then publish it by hand.
 
 Releases are unsigned until signing is set up, and say so.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 11.0.0
+## 11.1.0
 
 - The first public release of the source, under the Apache License 2.0.
 - Releases are built and tested on GitHub by the release workflow.
@@ -8,4 +8,4 @@
 - A small **Starting…** window shows while Counter loads.
 - Otherwise Counter works as it did in 10.0.2.
 
-Earlier versions weren't public.
+11.0.0 was a test build. It and earlier versions weren't published.
