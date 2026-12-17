@@ -5,6 +5,7 @@
 ;   AppDir       the program folder PyInstaller built (dist\Counter)
 ;   OutputDir    where the installer goes
 ;   LicencePage  the licence page BuildApp.py wrote
+;   SignedUninstallerDir  only for a signed installer: where the signed uninstaller is
 ; Install from the command line, as the install test does:
 ;   Counter-Setup-<version>.exe /VERYSILENT /SUPPRESSMSGBOXES /DIR="<folder>" [/INSTALLTO=usb] [/TASKS="desktopicon,startmenu"]
 
@@ -51,6 +52,11 @@ DirExistsWarning=no
 Uninstallable=not IsUsbInstall
 CreateUninstallRegKey=not IsUsbInstall
 UninstallDisplayName={#AppName}
+; Also signs the temporary copy of itself that Setup runs, which Smart App Control could otherwise block.
+#ifdef SignedUninstallerDir
+SignedUninstaller=yes
+SignedUninstallerDir={#SignedUninstallerDir}
+#endif
 UninstallDisplayIcon={app}\Counter.exe
 ; S10.9: a running Counter may have unsaved counts. Setup asks for it to be closed and never closes it.
 ; The second name is 1.0.0's, so an update still notices a 1.0.0 that is running.

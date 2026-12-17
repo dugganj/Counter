@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 # SPDX-License-Identifier: Apache-2.0
 # Counter's release workflow. Pushing a version tag such as v1.0.0 tests and builds Counter on a
-# GitHub-hosted Windows machine, has SignPath sign it once SignPath has accepted Counter, and attaches the
+# GitHub-hosted Windows machine, signs it with Azure Artifact Signing once that is set up, and attaches the
 # installer to a draft release. Publishing the draft is done by hand.
 name: Release
 
@@ -10,25 +10,21 @@ on:
     tags:
       - "v*"
 
-# The fewest permissions it needs: contents to create the draft release, actions to let SignPath fetch this run's artifacts.
+# The fewest permissions it needs: contents to create the draft release, id-token to sign in to Azure without a stored password.
 permissions:
   contents: write
-  actions: read
+  id-token: write
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  # SignPath's settings. They aren't secret; the API token is, and is the repository secret SIGNPATH_API_TOKEN.
-  # Signing runs only when the organisation ID is set here and the secret exists. Until then each release is unsigned.
-  SIGNPATH_ORGANIZATION_ID: ""
-  SIGNPATH_PROJECT_SLUG: "Counter"
-  SIGNPATH_POLICY_SLUG: "release-signing"
-  SIGNPATH_PROGRAM_CONFIGURATION: "program-files"
-  SIGNPATH_INSTALLER_CONFIGURATION: "installer"
-  # How long the signing request may wait for approval in SignPath.
-  SIGNPATH_WAIT_SECONDS: "7200"
+  # Azure Artifact Signing's settings. Signing runs only when they are set here and the AZURE_ secrets exist. Until then each release is unsigned.
+  SIGNING_ENDPOINT: ""
+  SIGNING_ACCOUNT: ""
+  SIGNING_PROFILE: ""
+  TIMESTAMP_SERVER: "http://timestamp.acs.microsoft.com"
   # The tools, each at a fixed version, checked against its SHA-256.
   MINICONDA_INSTALLER: "Miniconda3-py314_26.9.4-0-Windows-x86_64.exe"
   MINICONDA_SHA256: "4e5646825a87ac9ea86969fdaf7181e89b66b42e3f9107e4e6a61f65d76ae518"
@@ -42,6 +38,8 @@ env:
 jobs:
   release:
     runs-on: windows-2025
+    # Azure accepts sign-ins from this environment only. Its settings on GitHub can ask for an approval before each release.
+    environment: release
     timeout-minutes: 240
     defaults:
       run:
@@ -54,14 +52,14 @@ jobs:
 
       - name: Signed or unsigned
         env:
-          TOKEN_SET: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+          SECRETS_SET: ${{ secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_TENANT_ID != '' && secrets.AZURE_SUBSCRIPTION_ID != '' }}
         run: |
-          if ($env:SIGNPATH_ORGANIZATION_ID -and $env:TOKEN_SET -eq "true") {
+          if ($env:SIGNING_ENDPOINT -and $env:SIGNING_ACCOUNT -and $env:SIGNING_PROFILE -and $env:SECRETS_SET -eq "true") {
             "SIGNED=true" >> $env:GITHUB_ENV
-            Write-Output "::notice::Signing is on: SignPath signs the program files and the installer, after approval in SignPath."
+            Write-Output "::notice::Signing is on: Azure Artifact Signing signs the program files, the uninstaller and the installer."
           } else {
             "SIGNED=false" >> $env:GITHUB_ENV
-            Write-Output "::warning::Signing is off: the SignPath organisation ID or the SIGNPATH_API_TOKEN secret isn't set. This release is UNSIGNED."
+            Write-Output "::warning::Signing is off: the Azure Artifact Signing settings or secrets aren't set. This release is UNSIGNED."
           }
 
       - name: Install Miniconda ${{ env.MINICONDA_INSTALLER }}
@@ -122,74 +120,110 @@ jobs:
           & $env:PY Release.py copy-unsigned dist/Counter build/to-sign
           if ($LASTEXITCODE) { exit 1 }
 
-      - name: Store the program files to sign
+      - name: Sign in to Azure
         if: env.SIGNED == 'true'
-        id: program-artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
-          name: program-files-to-sign
-          path: build/to-sign
-          retention-days: ${{ env.ARTIFACT_DAYS }}
-          if-no-files-found: error
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Sign the program files with SignPath
+      - name: Sign the program files
         if: env.SIGNED == 'true'
-        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ env.SIGNPATH_PROGRAM_CONFIGURATION }}
-          github-artifact-id: ${{ steps.program-artifact.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: ${{ env.SIGNPATH_WAIT_SECONDS }}
-          output-artifact-directory: build/signed-program
+          endpoint: ${{ env.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\build\to-sign
+          files-folder-filter: exe,dll,pyd
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: ${{ env.TIMESTAMP_SERVER }}
+          timestamp-digest: SHA256
+          # Only the sign-in above is used.
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
 
       - name: Put the signed program files back
         if: env.SIGNED == 'true'
         run: |
-          & $env:PY Release.py put-back build/signed-program dist/Counter
+          & $env:PY Release.py put-back build/to-sign dist/Counter
           if ($LASTEXITCODE) { exit 1 }
+
+      # Setup runs a temporary copy of itself, and leaves the uninstaller behind. Both come from one file, which has to be signed
+      # before it goes into the installer: Inno Setup writes it out and stops, and uses the signed file when it runs again.
+      - name: Get the uninstaller to sign
+        if: env.SIGNED == 'true'
+        run: |
+          $folder = "$env:GITHUB_WORKSPACE\build\uninstaller"
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          "SIGNED_UNINSTALLER_DIR=$folder" >> $env:GITHUB_ENV
+          $env:SIGNED_UNINSTALLER_DIR = $folder
+          cmd /d /c "Build.bat installer < NUL"
+          $files = @(Get-ChildItem $folder -File)
+          if ($files.Count -ne 1) { throw "Inno Setup left $($files.Count) uninstaller files to sign, not 1" }
+          "UNINSTALLER=$($files[0].FullName)" >> $env:GITHUB_ENV
+          exit 0
+
+      - name: Sign the uninstaller
+        if: env.SIGNED == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: ${{ env.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
+          files: ${{ env.UNINSTALLER }}
+          file-digest: SHA256
+          timestamp-rfc3161: ${{ env.TIMESTAMP_SERVER }}
+          timestamp-digest: SHA256
+          # Only the sign-in above is used.
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
 
       - name: Build the installer
         run: |
           cmd /d /c "Build.bat installer < NUL"
           if ($LASTEXITCODE) { throw "Building the installer failed" }
-          "INSTALLER=dist/Counter-Setup-$env:VERSION.exe" >> $env:GITHUB_ENV
+          "INSTALLER=dist\Counter-Setup-$env:VERSION.exe" >> $env:GITHUB_ENV
 
-      - name: Store the installer to sign
+      - name: Sign the installer
         if: env.SIGNED == 'true'
-        id: installer-artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
         with:
-          name: installer-to-sign
-          path: ${{ env.INSTALLER }}
-          retention-days: ${{ env.ARTIFACT_DAYS }}
-          if-no-files-found: error
-
-      - name: Sign the installer with SignPath
-        if: env.SIGNED == 'true'
-        uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ env.SIGNPATH_INSTALLER_CONFIGURATION }}
-          github-artifact-id: ${{ steps.installer-artifact.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: ${{ env.SIGNPATH_WAIT_SECONDS }}
-          output-artifact-directory: build/signed-installer
-
-      - name: Put the signed installer back
-        if: env.SIGNED == 'true'
-        run: Copy-Item "build/signed-installer/Counter-Setup-$env:VERSION.exe" $env:INSTALLER -Force
+          endpoint: ${{ env.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ env.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ env.SIGNING_PROFILE }}
+          files: ${{ github.workspace }}\${{ env.INSTALLER }}
+          file-digest: SHA256
+          timestamp-rfc3161: ${{ env.TIMESTAMP_SERVER }}
+          timestamp-digest: SHA256
+          # Only the sign-in above is used.
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          exclude-shared-token-cache-credential: true
+          exclude-visual-studio-credential: true
+          exclude-visual-studio-code-credential: true
+          exclude-azure-powershell-credential: true
+          exclude-azure-developer-cli-credential: true
 
       - name: Check every file is signed
         if: env.SIGNED == 'true'
         run: |
-          & $env:PY Release.py check-signatures --folder dist/Counter --file $env:INSTALLER
+          & $env:PY Release.py check-signatures --folder dist/Counter --file $env:UNINSTALLER --file $env:INSTALLER
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Keep a working copy of the installer

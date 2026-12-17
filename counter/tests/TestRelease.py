@@ -166,7 +166,7 @@ class TestSignatureCheck(unittest.TestCase):
             rl.checkSignatures([tu.newDataDir()], [])
 
     def testOnlyUnsignedFilesGoToSigning(self):
-        # S11.8: files someone else signed are left as they are; only the unsigned ones are sent to SignPath, at their places.
+        # S11.8: files someone else signed are left as they are; only the unsigned ones are sent to be signed, at their places.
         target = tu.newDataDir() / "to-sign"
         files = rl.copyUnsigned(self.folder, target)
         self.assertEqual(list(map(lambda x: x.name, files)), ["unsigned.pyd"])
@@ -185,7 +185,7 @@ class TestSignatureCheck(unittest.TestCase):
     def testAFileThatWasntSentIsRefused(self):
         signed = tu.newDataDir()
         (signed / "Extra.dll").write_bytes(b"dummy")
-        with self.assertRaisesRegex(rl.ReleaseError, "Extra.dll, which isn't in the program folder"):
+        with self.assertRaisesRegex(rl.ReleaseError, "Extra.dll was signed, but isn't in the program folder"):
             rl.putBack(signed, self.folder)
 
 
@@ -211,7 +211,7 @@ class TestWorkflowFile(unittest.TestCase):
 
     def testFewestPermissions(self):
         block = re.search(r"\npermissions:\n((?:  .*\n)+)", self.text).group(1)
-        self.assertEqual(block.split(), ["contents:", "write", "actions:", "read"])
+        self.assertEqual(block.split(), ["contents:", "write", "id-token:", "write"])
         self.assertEqual(self.text.count("permissions:"), 1)
 
     def testToolsAtFixedVersionsAndChecked(self):
@@ -236,13 +236,32 @@ class TestWorkflowFile(unittest.TestCase):
         self.assertIn("TestInstaller.py", step)
         self.assertLess(names.index("Run the install test"), names.index("Build the program folder"))
 
-    def testSigningRunsOnlyWhenSignPathIsSetUp(self):
-        self.assertIn('SIGNPATH_ORGANIZATION_ID: ""', self.text)
-        signing = list(filter(lambda x: "signpath" in x.lower() or "sign" in x.splitlines()[0].lower(), self.steps))
+    def testSigningRunsOnlyWhenAzureIsSetUp(self):
+        signing = list(filter(lambda x: "azure/" in x or "sign" in x.splitlines()[0].lower(), self.steps))
+        self.assertEqual(signing[0].splitlines()[0], "Signed or unsigned")
+        for name in ["SIGNING_ENDPOINT", "SIGNING_ACCOUNT", "SIGNING_PROFILE", "SECRETS_SET"]:
+            self.assertIn(f"$env:{name}", signing[0])
         self.assertGreaterEqual(len(signing), 8)
         for step in signing[1:]:
             self.assertIn("if: env.SIGNED == 'true'", step, step.splitlines()[0])
-        self.assertIn("secrets.SIGNPATH_API_TOKEN != ''", signing[0])
+        self.assertNotIn("signpath", self.text.lower())
+
+    def testEverythingIsSignedBeforeItIsPacked(self):
+        names = list(map(lambda x: x.splitlines()[0], self.steps))
+        order = ["Build the program folder", "Sign in to Azure", "Sign the program files", "Put the signed program files back", "Get the uninstaller to sign", "Sign the uninstaller", "Build the installer", "Sign the installer", "Check every file is signed", "Create the draft release"]
+        places = list(map(names.index, order))
+        self.assertEqual(places, sorted(places))
+        self.assertIn("--file $env:UNINSTALLER --file $env:INSTALLER", self.steps[names.index("Check every file is signed")])
+
+    def testSignaturesAreTimestamped(self):
+        # The certificates last three days; without a timestamp the signatures would end with them.
+        signing = list(filter(lambda x: "azure/artifact-signing-action@" in x, self.steps))
+        self.assertEqual(len(signing), 3)
+        for step in signing:
+            self.assertIn("timestamp-rfc3161: ${{ env.TIMESTAMP_SERVER }}", step)
+
+    def testAzureAcceptsOnlyTheReleaseEnvironment(self):
+        self.assertIn("\n    environment: release\n", self.text)
 
     def testTheReleaseIsAlwaysADraft(self):
         creates = re.findall(r"gh release (\w+)[^\n]*", self.text)
@@ -254,15 +273,15 @@ class TestWorkflowFile(unittest.TestCase):
         days = int(re.search(r'ARTIFACT_DAYS: "(\d+)"', self.text).group(1))
         self.assertLessEqual(days, MAX_ARTIFACT_DAYS)
         uploads = list(filter(lambda x: "actions/upload-artifact@" in x, self.steps))
-        self.assertEqual(len(uploads), 3)
+        self.assertEqual(len(uploads), 1)
         for step in uploads:
             self.assertIn("retention-days: ${{ env.ARTIFACT_DAYS }}", step)
 
-    def testTheTokenNeverReachesAScript(self):
+    def testTheSecretsNeverReachAScript(self):
         lines = list(filter(lambda x: "secrets." in x, self.text.splitlines()))
-        self.assertTrue(lines)
+        self.assertEqual(len(lines), 4)
         for line in lines:
-            self.assertRegex(line.strip(), r"^(api-token: \$\{\{ secrets.SIGNPATH_API_TOKEN \}\}|TOKEN_SET: \$\{\{ secrets.SIGNPATH_API_TOKEN != '' \}\})$")
+            self.assertRegex(line.strip(), r"^((client|tenant|subscription)-id: \$\{\{ secrets\.AZURE_\w+ \}\}|SECRETS_SET: \$\{\{ .* \}\})$")
 
 
 if __name__ == "__main__":
