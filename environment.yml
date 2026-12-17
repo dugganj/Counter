@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Tetra Soft
+# SPDX-License-Identifier: Apache-2.0
+# Counter's conda environment, to run, test and build it. The Python packages are in requirements.txt.
+name: CounterPort
+channels:
+  - defaults
+dependencies:
+  - python=3.15
+  - pip
+  - pip:
+    - -r requirements.txt

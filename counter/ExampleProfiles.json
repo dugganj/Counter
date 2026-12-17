@@ -1,0 +1,170 @@
+{
+  "format": 4,
+  "profiles": {
+    "leftHand": {
+      "format": 4,
+      "version": 3,
+      "name": "Left hand",
+      "hand": "left",
+      "target": 100,
+      "fileFormat": "xlsx",
+      "csvProtected": false,
+      "columns": {
+        "fields": [
+          {"id": "animalId", "name": "AnimalID", "type": "text", "level": "record", "fill": "carried", "required": false, "default": null},
+          {"id": "runNumber", "name": "Run #", "type": "whole", "level": "record", "fill": "countUp", "resetOn": "animalId", "required": false, "default": null}
+        ],
+        "counting": [
+          {"id": "normal", "name": "Normal", "color": "#E2F0D9"},
+          {"id": "freeHead", "name": "Free Head", "color": "#FDE2E1"},
+          {"id": "abnormalHead", "name": "Abnormal Head", "color": "#FDE2E1"},
+          {"id": "dmr", "name": "DMR", "color": "#FCE5CD"},
+          {"id": "proximal", "name": "Proximal", "color": "#FFF2CC"},
+          {"id": "distal", "name": "Distal", "color": "#FFF2CC"},
+          {"id": "tailDefect", "name": "Tail Defect", "color": "#E4E1F5"},
+          {"id": "midpiece", "name": "Midpiece Defect", "color": "#E4E1F5"},
+          {"id": "tailCoil", "name": "Tail Coil", "color": "#D4EDF4"}
+        ],
+        "calculated": [
+          {"id": "total", "name": "Total", "type": "sum", "inputs": "all", "color": "#E7E9ED"},
+          {"id": "pctNormal", "name": "Pct Normal", "type": "ratio", "numerator": "normal", "denominator": "total", "scale": "percent", "decimals": 2, "color": "#DDEBF7"}
+        ],
+        "target": "total"
+      },
+      "keyMap": {
+        "counting": {
+          "normal": [{"code": "KeyA"}],
+          "freeHead": [{"code": "KeyS"}],
+          "abnormalHead": [{"code": "KeyD"}],
+          "dmr": [{"code": "KeyF"}],
+          "proximal": [{"code": "KeyT"}],
+          "distal": [{"code": "KeyG"}],
+          "tailDefect": [{"code": "KeyV"}],
+          "midpiece": [{"code": "KeyE"}],
+          "tailCoil": [{"code": "KeyR"}]
+        },
+        "commands": {
+          "undo": [{"code": "KeyZ", "ctrl": "either"}],
+          "redo": [{"code": "KeyZ", "ctrl": "either", "shift": "either"}],
+          "finish": [{"code": "Space", "ctrl": "either"}],
+          "save": [{"code": "KeyS", "ctrl": "either"}],
+          "pause": [{"code": "Escape"}],
+          "clear": [{"code": "Backspace", "ctrl": "either", "shift": "either"}],
+          "switchProfile": [{"code": "KeyP", "ctrl": "either"}],
+          "zoomReset": [{"code": "Digit0", "ctrl": "either"}, {"code": "Numpad0", "ctrl": "either"}],
+          "help": [{"code": "F1"}]
+        }
+      }
+    },
+    "rightHand": {
+      "format": 4,
+      "version": 3,
+      "name": "Right hand",
+      "hand": "right",
+      "target": 100,
+      "fileFormat": "xlsx",
+      "csvProtected": false,
+      "columns": {
+        "fields": [
+          {"id": "animalId", "name": "AnimalID", "type": "text", "level": "record", "fill": "carried", "required": false, "default": null},
+          {"id": "runNumber", "name": "Run #", "type": "whole", "level": "record", "fill": "countUp", "resetOn": "animalId", "required": false, "default": null}
+        ],
+        "counting": [
+          {"id": "normal", "name": "Normal", "color": "#E2F0D9"},
+          {"id": "freeHead", "name": "Free Head", "color": "#FDE2E1"},
+          {"id": "abnormalHead", "name": "Abnormal Head", "color": "#FDE2E1"},
+          {"id": "dmr", "name": "DMR", "color": "#FCE5CD"},
+          {"id": "proximal", "name": "Proximal", "color": "#FFF2CC"},
+          {"id": "distal", "name": "Distal", "color": "#FFF2CC"},
+          {"id": "tailDefect", "name": "Tail Defect", "color": "#E4E1F5"},
+          {"id": "midpiece", "name": "Midpiece Defect", "color": "#E4E1F5"},
+          {"id": "tailCoil", "name": "Tail Coil", "color": "#D4EDF4"}
+        ],
+        "calculated": [
+          {"id": "total", "name": "Total", "type": "sum", "inputs": "all", "color": "#E7E9ED"},
+          {"id": "pctNormal", "name": "Pct Normal", "type": "ratio", "numerator": "normal", "denominator": "total", "scale": "percent", "decimals": 2, "color": "#DDEBF7"}
+        ],
+        "target": "total"
+      },
+      "keyMap": {
+        "counting": {
+          "normal": [{"code": "KeyJ"}],
+          "freeHead": [{"code": "KeyK"}],
+          "abnormalHead": [{"code": "KeyL"}],
+          "dmr": [{"code": "Semicolon"}],
+          "proximal": [{"code": "KeyY"}],
+          "distal": [{"code": "KeyH"}],
+          "tailDefect": [{"code": "KeyM"}],
+          "midpiece": [{"code": "KeyI"}],
+          "tailCoil": [{"code": "KeyU"}]
+        },
+        "commands": {
+          "undo": [{"code": "Backspace"}],
+          "redo": [],
+          "finish": [{"code": "Enter"}],
+          "save": [{"code": "KeyS", "ctrl": "right"}],
+          "pause": [{"code": "Space", "ctrl": "right"}],
+          "clear": [],
+          "switchProfile": [],
+          "zoomReset": [],
+          "help": [{"code": "F1"}]
+        }
+      }
+    },
+    "twoHanded": {
+      "format": 4,
+      "version": 3,
+      "name": "Two-handed",
+      "hand": "both",
+      "target": 100,
+      "fileFormat": "xlsx",
+      "csvProtected": false,
+      "columns": {
+        "fields": [
+          {"id": "animalId", "name": "AnimalID", "type": "text", "level": "record", "fill": "carried", "required": false, "default": null},
+          {"id": "runNumber", "name": "Run #", "type": "whole", "level": "record", "fill": "countUp", "resetOn": "animalId", "required": false, "default": null}
+        ],
+        "counting": [
+          {"id": "normal", "name": "Normal", "color": "#E2F0D9"},
+          {"id": "freeHead", "name": "Free Head", "color": "#FDE2E1"},
+          {"id": "abnormalHead", "name": "Abnormal Head", "color": "#FDE2E1"},
+          {"id": "dmr", "name": "DMR", "color": "#FCE5CD"},
+          {"id": "proximal", "name": "Proximal", "color": "#FFF2CC"},
+          {"id": "distal", "name": "Distal", "color": "#FFF2CC"},
+          {"id": "tailDefect", "name": "Tail Defect", "color": "#E4E1F5"},
+          {"id": "midpiece", "name": "Midpiece Defect", "color": "#E4E1F5"},
+          {"id": "tailCoil", "name": "Tail Coil", "color": "#D4EDF4"}
+        ],
+        "calculated": [
+          {"id": "total", "name": "Total", "type": "sum", "inputs": "all", "color": "#E7E9ED"},
+          {"id": "pctNormal", "name": "Pct Normal", "type": "ratio", "numerator": "normal", "denominator": "total", "scale": "percent", "decimals": 2, "color": "#DDEBF7"}
+        ],
+        "target": "total"
+      },
+      "keyMap": {
+        "counting": {
+          "normal": [{"code": "KeyA"}],
+          "freeHead": [{"code": "KeyS"}],
+          "abnormalHead": [{"code": "KeyD"}],
+          "dmr": [{"code": "KeyF"}],
+          "proximal": [{"code": "KeyT"}],
+          "distal": [{"code": "KeyG"}],
+          "tailDefect": [{"code": "KeyV"}],
+          "midpiece": [{"code": "KeyE"}],
+          "tailCoil": [{"code": "KeyR"}]
+        },
+        "commands": {
+          "undo": [{"code": "Backspace"}],
+          "redo": [],
+          "finish": [{"code": "Enter"}],
+          "save": [],
+          "pause": [{"code": "Escape"}],
+          "clear": [],
+          "switchProfile": [],
+          "zoomReset": [],
+          "help": [{"code": "F1"}]
+        }
+      }
+    }
+  }
+}

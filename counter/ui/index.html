@@ -1,0 +1,337 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Tetra Soft -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="app.css">
+<style id="columnWidths"></style>
+</head>
+<body>
+<header class="toolbar">
+  <div class="brand"><span data-str="app.name"></span><span id="version" class="version"></span></div>
+  <div class="group">
+    <button id="btnNew" type="button" data-str="buttons.new"></button>
+    <button id="btnOpen" type="button" data-str="buttons.open"></button>
+    <button id="btnSave" type="button"><span data-str="buttons.save"></span><kbd data-command="save"></kbd></button>
+    <button id="btnSaveAs" type="button" data-str="buttons.saveAs"></button>
+    <button id="btnUploadToLims" type="button" data-str="buttons.uploadToLims"></button>
+  </div>
+  <div id="fileName" class="file-name"></div>
+  <span id="fileFormat" class="format-chip"></span>
+  <div id="saveStatus" class="save-status" role="status" hidden></div>
+  <div class="spacer"></div>
+  <div class="switcher">
+    <span class="switcher-label" data-str="labels.profile"></span>
+    <button id="btnProfile" type="button" aria-haspopup="listbox"><span id="profileName"></span><span class="caret"></span><kbd data-command="switchProfile"></kbd></button>
+    <ul id="profileList" class="dropdown" role="listbox" hidden></ul>
+  </div>
+  <button id="btnZoom" type="button" class="quiet zoom" hidden></button>
+  <button id="btnSound" type="button" class="quiet"></button>
+  <button id="btnHelp" type="button" class="quiet"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+  <div id="mode" class="mode counting">
+    <span class="dot"></span>
+    <div class="mode-text"><strong id="modeText"></strong><small id="modeHint"></small></div>
+    <button id="btnPause" type="button"><span id="pauseLabel"></span><kbd data-command="pause"></kbd></button>
+  </div>
+</header>
+
+<div id="saveBanner" class="banner warn" role="alert" hidden><span id="saveBannerText"></span> <button type="button" id="saveBannerAction" data-str="buttons.choose" hidden></button> <button type="button" class="quiet help-button" data-help="banner.notSaved"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button></div>
+<div id="imeBanner" class="banner warn" role="alert" hidden><span data-str="messages.imeOn"></span> <button type="button" class="quiet help-button" data-help="banner.inputMethod"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button></div>
+<div id="errorBanner" class="banner error" role="alert" hidden>
+  <span id="errorBannerText"></span>
+  <button type="button" class="quiet help-button" data-help="banner.error"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+  <button id="btnDismissError" type="button" data-str="buttons.dismiss"></button>
+</div>
+
+<nav class="tabs" role="tablist">
+  <button id="tabCounting" type="button" class="tab selected" role="tab" data-tab="counting" data-str="tabs.counting"></button>
+  <button id="tabKeys" type="button" class="tab" role="tab" data-tab="keys" data-str="tabs.keys"></button>
+</nav>
+
+<main id="countingPage" class="page">
+  <section class="panel session-panel">
+    <div class="session-row">
+      <h1 data-str="labels.session"></h1>
+      <label class="field"><span data-str="labels.operator"></span><input id="operator" type="text" autocomplete="off" spellcheck="false"></label>
+      <div id="sessionFields" class="fields"></div>
+      <h1 id="fileLabel" class="file-label" data-str="labels.fileLevel"></h1>
+      <div id="fileFields" class="fields"></div>
+    </div>
+  </section>
+
+  <section class="panel current">
+    <div class="panel-head">
+      <h1 data-str="labels.currentRecord"></h1>
+      <div class="fields">
+        <div id="recordFields" class="fields"></div>
+        <label class="field narrow"><span data-str="columns.target"></span><input id="target" type="text" inputmode="numeric" autocomplete="off"></label>
+        <div class="field static"><span data-str="columns.timestamp"></span><output id="timestamp"></output></div>
+      </div>
+      <div class="group commands">
+        <button id="btnUndo" type="button"><span data-str="buttons.undo"></span><kbd data-command="undo"></kbd></button>
+        <button id="btnRedo" type="button"><span data-str="buttons.redo"></span><kbd data-command="redo"></kbd></button>
+        <button id="btnFinish" type="button" class="primary"><span data-str="buttons.finish"></span><kbd data-command="finish"></kbd></button>
+        <button id="btnClear" type="button" class="danger"><span data-str="buttons.clear"></span><kbd data-command="clear"></kbd></button>
+      </div>
+    </div>
+    <div id="tiles" class="tiles"></div>
+    <div class="summary">
+      <div id="stats" class="stats"></div>
+      <div class="progress-wrap">
+        <div class="progress"><div id="progressBar" class="bar"></div></div>
+        <span id="progressText" class="progress-text"></span>
+        <span id="targetBadge" class="badge" data-str="messages.targetReached"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel records">
+    <div class="panel-head"><h1 data-str="labels.records"></h1><span class="hint" data-str="labels.handEditHint"></span></div>
+    <div id="tableWrap" class="table-wrap">
+      <table id="recordsTable">
+        <thead><tr id="headRow"></tr></thead>
+        <tbody id="recordRows"></tbody>
+      </table>
+      <p id="emptyNote" class="empty-note"></p>
+    </div>
+  </section>
+</main>
+
+<main id="keysPage" class="page keys-page" hidden>
+  <div id="editingHeader" class="editing-header">
+    <strong id="editingName"></strong>
+    <div id="editingBanner" class="editing-banner" hidden>
+      <span id="editingBannerText"></span>
+      <button id="btnUseEdited" type="button"></button>
+      <button id="btnEditActive" type="button"></button>
+      <button type="button" class="quiet help-button" data-help="banner.editing"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+    </div>
+  </div>
+  <section class="panel">
+    <div class="panel-head">
+      <label class="field"><span data-str="labels.editProfile"></span><select id="editProfile"></select></label>
+      <div class="group">
+        <button id="btnCopyProfile" type="button" data-str="buttons.copyProfile"></button>
+        <button id="btnRenameProfile" type="button" data-str="buttons.renameProfile"></button>
+        <button id="btnDeleteProfile" type="button" class="danger" data-str="buttons.deleteProfile"></button>
+        <button id="btnExportProfile" type="button" data-str="buttons.exportProfile"></button>
+        <button id="btnImportProfile" type="button" data-str="buttons.importProfile"></button>
+      </div>
+      <div class="fields">
+        <label class="field"><span data-str="labels.hand"></span><select id="profileHand"></select></label>
+        <label class="field narrow"><span data-str="labels.profileTarget"></span><input id="profileTarget" type="text" inputmode="numeric" autocomplete="off"></label>
+        <label class="field"><span data-str="labels.profileFormat"></span><select id="profileFormat"></select></label>
+        <label id="profileProtectWrap" class="choice"><input id="profileProtect" type="checkbox"><span data-str="labels.profileProtect"></span></label>
+      </div>
+    </div>
+    <p id="exampleNote" class="note" data-str="labels.exampleNote" hidden></p>
+    <div class="issued-note" data-section="settings" hidden></div>
+    <p class="note muted" data-str="labels.editorIntro"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h1 data-str="labels.keyboard"></h1>
+      <div class="legend">
+        <span class="swatch count"></span><span data-str="labels.legendCount"></span>
+        <span class="swatch command"></span><span data-str="labels.legendCommand"></span>
+        <span class="swatch rare"></span><span data-str="labels.legendRare"></span>
+        <span class="swatch warn"></span><span data-str="labels.legendWarn"></span>
+      </div>
+    </div>
+    <div class="keyboard-wrap"><div id="keyboard" class="keyboard"></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="issued-note" data-section="counting" hidden></div>
+    <div class="issued-note" data-section="keyMap" hidden></div>
+    <table class="key-table">
+      <thead><tr><th data-str="labels.actionHeader"></th><th data-str="labels.keysHeader"></th><th></th></tr></thead>
+      <tbody id="keyRows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h1 data-str="labels.calculatedColumns"></h1>
+      <label class="field"><span data-str="labels.targetColumn"></span><select id="targetColumn"></select></label>
+    </div>
+    <p class="note muted" data-str="labels.calculatedIntro"></p>
+    <div class="issued-note" data-section="calculated" hidden></div>
+    <table class="key-table calc-table">
+      <thead><tr><th data-str="labels.columnHeader"></th><th data-str="labels.calculationHeader"></th><th></th></tr></thead>
+      <tbody id="calcRows"></tbody>
+    </table>
+    <div class="group calc-buttons">
+      <button id="btnAddSum" type="button" data-str="buttons.addSum"></button>
+      <button id="btnAddRatio" type="button" data-str="buttons.addRatio"></button>
+      <button id="btnAddPercent" type="button" data-str="buttons.addPercent"></button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h1 data-str="labels.fields"></h1></div>
+    <p class="note muted" data-str="labels.fieldsIntro"></p>
+    <div class="issued-note" data-section="fields" hidden></div>
+    <table class="key-table calc-table">
+      <thead><tr><th data-str="labels.fieldHeader"></th><th data-str="labels.fieldWhat"></th><th></th></tr></thead>
+      <tbody id="fieldRows"></tbody>
+    </table>
+    <div class="group calc-buttons">
+      <button id="btnAddField" type="button" data-str="buttons.addField"></button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status"></div>
+
+<div id="modalBackdrop" class="backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <div id="modalPalette" class="palette" hidden></div>
+    <label id="modalPickerWrap" class="palette-picker" hidden><input id="modalPicker" type="color"><span data-str="buttons.moreColors"></span></label>
+    <input id="modalInput" class="modal-input" type="text" autocomplete="off" spellcheck="false" hidden>
+    <label id="modalSelectWrap" class="field modal-select" hidden><span id="modalSelectLabel"></span><select id="modalSelect"></select></label>
+    <label id="modalCheckWrap" class="choice modal-check" hidden><input id="modalCheck" type="checkbox"><span id="modalCheckLabel"></span></label>
+    <p id="modalCheckHint" class="modal-hint" hidden></p>
+    <p id="modalError" class="modal-error" hidden></p>
+    <ul id="modalList" class="modal-list" hidden></ul>
+    <p id="modalNote" class="modal-note" hidden></p>
+    <div class="modal-foot">
+      <button id="btnModalHelp" type="button" class="quiet help-button" data-help="here"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+      <div id="modalButtons" class="modal-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<div id="calcBackdrop" class="backdrop" hidden>
+  <div class="modal calc" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <h2 id="calcTitle"></h2>
+    <p data-str="calc.intro"></p>
+    <div class="calc-form">
+      <label class="field"><span data-str="calc.name"></span><input id="calcName" type="text" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span data-str="calc.type"></span><select id="calcType"></select></label>
+      <div id="calcSum" class="calc-section">
+        <label class="choice"><input id="calcSumAll" type="radio" name="calcSumMode" value="all"><span data-str="calc.sumAll"></span></label>
+        <label class="choice"><input id="calcSumChosen" type="radio" name="calcSumMode" value="chosen"><span data-str="calc.sumChosen"></span></label>
+        <div id="calcInputs" class="calc-inputs"></div>
+      </div>
+      <div id="calcRatio" class="calc-section">
+        <label class="field"><span data-str="calc.numerator"></span><select id="calcNumerator"></select></label>
+        <label class="field"><span data-str="calc.denominator"></span><select id="calcDenominator"></select></label>
+        <label class="field"><span data-str="calc.showAs"></span><select id="calcScale"></select></label>
+        <label class="field"><span data-str="calc.decimals"></span><select id="calcDecimals"></select></label>
+      </div>
+    </div>
+    <p id="calcError" class="modal-error" hidden></p>
+    <div class="modal-buttons">
+      <button type="button" class="quiet help-button" data-help="here"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+      <button id="btnCalcCancel" type="button" data-str="buttons.cancel"></button>
+      <button id="btnCalcSave" type="button" class="primary" data-str="buttons.save"></button>
+    </div>
+  </div>
+</div>
+
+<div id="fieldBackdrop" class="backdrop" hidden>
+  <div class="modal calc" role="dialog" aria-modal="true" aria-labelledby="fieldTitle">
+    <h2 id="fieldTitle"></h2>
+    <p data-str="fieldDialog.intro"></p>
+    <div class="calc-form">
+      <label id="fieldNameWrap" class="field"><span data-str="fieldDialog.name"></span><input id="fieldName" type="text" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span data-str="fieldDialog.level"></span><select id="fieldLevel"></select></label>
+      <label class="field"><span data-str="fieldDialog.fill"></span><select id="fieldFill"></select></label>
+      <label class="field"><span data-str="fieldDialog.type"></span><select id="fieldType"></select></label>
+      <label id="fieldChoicesWrap" class="field"><span data-str="fieldDialog.choices"></span><textarea id="fieldChoices" rows="4" spellcheck="false"></textarea></label>
+      <label id="fieldResetWrap" class="field"><span data-str="fieldDialog.resetOn"></span><select id="fieldReset"></select></label>
+      <label id="fieldDefaultWrap" class="field"><span data-str="fieldDialog.default"></span><input id="fieldDefault" type="text" autocomplete="off" spellcheck="false"></label>
+      <label class="choice"><input id="fieldRequired" type="checkbox"><span data-str="fieldDialog.required"></span></label>
+    </div>
+    <p id="fieldError" class="modal-error" hidden></p>
+    <div class="modal-buttons">
+      <button type="button" class="quiet help-button" data-help="here"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+      <button id="btnFieldCancel" type="button" data-str="buttons.cancel"></button>
+      <button id="btnFieldSave" type="button" class="primary" data-str="buttons.save"></button>
+    </div>
+  </div>
+</div>
+
+<div id="shareBackdrop" class="backdrop" hidden>
+  <div class="modal calc share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h2 id="shareTitle"></h2>
+    <p id="shareIntro"></p>
+    <div class="calc-form">
+      <div class="calc-section">
+        <p class="share-heading" data-str="share.sections"></p>
+        <div id="shareSections" class="share-sections"></div>
+      </div>
+      <div id="shareIssue" class="calc-section">
+        <label class="choice"><input id="shareIssueCheck" type="checkbox"><span data-str="share.issue"></span></label>
+        <label id="shareSourceWrap" class="field"><span data-str="share.source"></span><input id="shareSource" type="text" autocomplete="off" spellcheck="false"></label>
+        <p id="shareIssueNote" class="note muted"></p>
+      </div>
+      <div id="shareDestination" class="calc-section">
+        <p class="share-heading" data-str="share.where"></p>
+        <label class="choice"><input id="shareToNew" type="radio" name="shareWhere" value="new"><span data-str="share.toNew"></span></label>
+        <label id="shareNameWrap" class="field share-indent"><span data-str="share.newName"></span><input id="shareName" type="text" autocomplete="off" spellcheck="false"></label>
+        <p id="shareBaseNote" class="note muted share-indent"></p>
+        <label class="choice"><input id="shareToExisting" type="radio" name="shareWhere" value="existing"><span data-str="share.toExisting"></span></label>
+        <label id="shareProfileWrap" class="field share-indent"><span data-str="share.existingProfile"></span><select id="shareProfile"></select></label>
+      </div>
+    </div>
+    <p id="shareError" class="modal-error" hidden></p>
+    <div class="modal-buttons">
+      <button type="button" class="quiet help-button" data-help="here"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+      <button id="btnShareCancel" type="button" data-str="buttons.cancel"></button>
+      <button id="btnShareOk" type="button" class="primary"></button>
+    </div>
+  </div>
+</div>
+
+<div id="captureBackdrop" class="backdrop" hidden>
+  <div class="modal capture" role="dialog" aria-modal="true" aria-labelledby="captureTitle">
+    <h2 id="captureTitle"></h2>
+    <p data-str="capture.hint"></p>
+    <div class="capture-key"><kbd id="captureKey"></kbd></div>
+    <div id="captureSides" class="capture-sides"></div>
+    <ul id="captureNotes" class="capture-notes"></ul>
+    <div class="modal-buttons">
+      <button type="button" class="quiet help-button" data-help="here"><span data-str="buttons.help"></span><kbd data-command="help"></kbd></button>
+      <button id="btnCaptureCancel" type="button" data-str="buttons.cancel"></button>
+      <button id="btnCaptureAssign" type="button" class="primary" data-str="buttons.assign"></button>
+    </div>
+  </div>
+</div>
+
+<div id="helpBackdrop" class="backdrop help-backdrop" hidden>
+  <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="help-head">
+      <h2 id="helpTitle" data-str="labels.helpTitle"></h2>
+      <div class="help-search" role="search">
+        <input id="helpSearch" type="search" autocomplete="off" spellcheck="false" data-str-label="help.search">
+        <button id="btnHelpPrevious" type="button" class="quiet" data-str="help.previous"></button>
+        <button id="btnHelpNext" type="button" class="quiet" data-str="help.next"></button>
+        <span id="helpMatches" class="help-matches" role="status" aria-live="polite"></span>
+      </div>
+      <button id="btnCloseHelp" type="button" class="primary" data-str="buttons.close"></button>
+    </div>
+    <div class="help-main">
+      <nav class="help-contents" data-str-label="help.contents">
+        <ul id="helpContentsList"></ul>
+      </nav>
+      <div id="helpQuick" class="help-body help-quick" tabindex="0" hidden>
+        <div id="helpQuickText"></div>
+        <label class="choice help-quick-check"><input id="helpQuickCheck" type="checkbox"><span data-str="help.showAtStart"></span></label>
+        <p id="helpQuickNote" class="note muted" data-str="help.showAtStartNotKept" hidden></p>
+      </div>
+      <div id="helpBody" class="help-body" tabindex="0"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Files Counter writes in its own folder when it runs from source
+/counter/*.csv
+/counter/settings.json
+/counter/settings-unreadable-*.json
+/counter/profiles/
+
+# Editor and local tooling
+.vscode/
+.idea/
+*.code-workspace
+.claude/
+
+# Build output
+/build/
+/dist/

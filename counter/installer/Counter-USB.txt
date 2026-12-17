@@ -1,0 +1,3 @@
+This file tells Counter that it is a USB install.
+
+While this file is here, Counter keeps its settings, profiles, recovery journal and log in the CounterData folder beside it, and writes nothing to the computer it runs on except the files you save. Don't delete or move this file.
