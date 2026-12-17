@@ -37,7 +37,7 @@ import TextRules as tr
 import Utils as ut
 import WebView2 as wv
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 APP_USER_MODEL_ID = "SAV.Counter.Port"
 # S10.14: the installed Counter's shortcuts carry this ID too, so a pinned Counter and a running one are the same taskbar button.
 INSTALLED_APP_USER_MODEL_ID = "SAVInnovations.Counter"
