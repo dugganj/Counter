@@ -102,6 +102,15 @@ jobs:
           Start-Process -Wait -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/SP-"
           if (-not (Test-Path "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")) { throw "Inno Setup didn't install" }
 
+      # Installs, updates and uninstalls a test copy of Counter, on the computer and as a USB install. It makes its own build,
+      # which the steps after it replace.
+      - name: Run the install test
+        env:
+          COUNTER_INSTALL_TESTS: "1"
+        run: |
+          & $env:PY -m unittest discover -s counter/tests -p TestInstaller.py -v
+          if ($LASTEXITCODE) { throw "The install test failed; the release stops" }
+
       - name: Build the program folder
         run: |
           cmd /d /c "Build.bat app < NUL"

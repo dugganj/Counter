@@ -228,6 +228,14 @@ class TestWorkflowFile(unittest.TestCase):
         self.assertIn('RunTests.bat < NUL', self.text)
         self.assertNotRegex(self.text, r"RunTests.bat [^\n]*(windows|install)")
 
+    def testTheInstallTestComesBeforeTheBuild(self):
+        # It builds into the same dist folder, so it must never come after the program files are signed.
+        names = list(map(lambda x: x.splitlines()[0], self.steps))
+        step = self.steps[names.index("Run the install test")]
+        self.assertIn('COUNTER_INSTALL_TESTS: "1"', step)
+        self.assertIn("TestInstaller.py", step)
+        self.assertLess(names.index("Run the install test"), names.index("Build the program folder"))
+
     def testSigningRunsOnlyWhenSignPathIsSetUp(self):
         self.assertIn('SIGNPATH_ORGANIZATION_ID: ""', self.text)
         signing = list(filter(lambda x: "signpath" in x.lower() or "sign" in x.splitlines()[0].lower(), self.steps))
