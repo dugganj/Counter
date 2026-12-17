@@ -14,7 +14,7 @@ How you start Counter depends on how it was installed:
 
 To install Counter, or pin it to the taskbar, see the install instructions: `Install.html` in Counter's folder, or `counter/docs/Install.md` in the source.
 
-The Counter window opens with an empty record, ready to count.
+A small **Starting…** window shows while Counter loads. The first start after installing takes the longest. Then the Counter window opens with an empty record, ready to count.
 
 Counter draws its window with Microsoft Edge WebView2, which nearly every Windows computer has. On a computer without it, Counter says so before its window opens, and offers to open Microsoft's WebView2 page, where you can install it (see the install instructions).
 

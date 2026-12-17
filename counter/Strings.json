@@ -212,6 +212,7 @@
     "menuHint": "Choose a profile. Esc closes the list."
   },
   "messages": {
+    "starting": "Starting…",
     "uploadToLimsTitle": "Upload to LIMS",
     "uploadToLimsBody": "Under construction. Uploading to a LIMS (a laboratory information management system) isn't available yet. Nothing was sent.",
     "targetReached": "Target reached",

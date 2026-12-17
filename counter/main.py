@@ -13,6 +13,12 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
+import Splash as sp
+
+# Before the imports below, which take most of the time Counter needs to start.
+if __name__ == "__main__":
+    sp.show()
+
 import webview
 
 import Columns as cl
@@ -330,6 +336,7 @@ class Api:
         self._window = window
         window.events.closing += self._onClosing
         window.events.loaded += self._bindDrop
+        window.events.loaded += sp.close
 
     def _bindDrop(self):
         # #33: a file dropped on the window is opened, like Open. Only Python learns the dropped file's full path.
@@ -2414,6 +2421,7 @@ def logThreadError(args):
 
 
 def showFatal(error):
+    sp.close()
     strings = ut.loadStrings()
     text = strings["messages"]["fatal"].format(detail=errorDetail(error), log=ut.logPath())
     ctypes.windll.user32.MessageBoxW(None, text, strings["app"]["name"], MESSAGE_BOX_ERROR)
@@ -2453,11 +2461,15 @@ def main():
         if not instance.claim():
             # #52: the other copy may be running, or still closing. A running one comes to the front; a closing one lets go of its claim within a few seconds.
             logging.info("another Counter has these folders: asking it to come to the front, and waiting in case it is closing")
+            sp.close()
             instance.showFirst()
             if not instance.claimWithin(si.CLAIM_WAIT_SECONDS):
                 logging.info("Counter is already running: its window was brought to the front, and this copy stops")
                 return
             logging.info("the other Counter has closed: this copy starts")
+        if not wv.isInstalled(wv.installedVersions()):
+            # WebView2's message must not open behind the splash.
+            sp.close()
         if not wv.ensure(ut.loadStrings()):
             logging.info("Counter stopped: WebView2 isn't installed")
             return
