@@ -1,4 +1,4 @@
-; SPDX-FileCopyrightText: 2026 Tetra Soft
+; SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 ; SPDX-License-Identifier: Apache-2.0
 ; Counter's installer (step 10). Built by Build.bat with Inno Setup 6, which passes:
 ;   AppVersion   the version, from main.py's VERSION
@@ -21,9 +21,9 @@
   #define AppName "Counter"
 #endif
 #define DataFolder "Counter"
-#define AppPublisher "Tetra Soft"
-#define AppUserModelId "TetraSoft.Counter"
-#define RunningMutex "TetraSoft.Counter.Running"
+#define AppPublisher "SAV Innovations, Inc."
+#define AppUserModelId "SAVInnovations.Counter"
+#define RunningMutex "SAVInnovations.Counter.Running"
 ; #54 (10.0.2): Counter no longer carries Microsoft's WebView2 installer; when WebView2 is missing, Setup opens Microsoft's download page.
 #define WebView2Page "https://developer.microsoft.com/microsoft-edge/webview2/#download"
 #define UsbMarker "Counter-USB.txt"
@@ -53,7 +53,8 @@ CreateUninstallRegKey=not IsUsbInstall
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\Counter.exe
 ; S10.9: a running Counter may have unsaved counts. Setup asks for it to be closed and never closes it.
-AppMutex={#RunningMutex}
+; The second name is 1.0.0's, so an update still notices a 1.0.0 that is running.
+AppMutex={#RunningMutex},TetraSoft.Counter.Running
 CloseApplications=no
 RestartApplications=no
 LicenseFile={#LicencePage}

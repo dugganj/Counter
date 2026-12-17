@@ -1,5 +1,5 @@
 @echo off
-rem SPDX-FileCopyrightText: 2026 Tetra Soft
+rem SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 rem SPDX-License-Identifier: Apache-2.0
 rem Usage: Build.bat [app^|installer]   Builds Counter's installer, dist\Counter-Setup-<version>.exe.
 rem It builds the program folder with PyInstaller in the CounterPort environment, then the installer with Inno Setup 6.

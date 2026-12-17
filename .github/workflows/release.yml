@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Tetra Soft
+# SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 # SPDX-License-Identifier: Apache-2.0
 # Counter's release workflow. Pushing a version tag such as v1.0.0 tests and builds Counter on a
 # GitHub-hosted Windows machine, has SignPath sign it once SignPath has accepted Counter, and attaches the

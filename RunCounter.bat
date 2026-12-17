@@ -1,5 +1,5 @@
 @echo off
-rem SPDX-FileCopyrightText: 2026 Tetra Soft
+rem SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 rem SPDX-License-Identifier: Apache-2.0
 rem Usage: RunCounter.bat   Runs Counter from source in the CounterPort conda environment.
 rem Set RUNCOUNTER_DRYRUN=1 to print what would run instead of starting it.

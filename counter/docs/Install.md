@@ -6,7 +6,7 @@ These instructions are for the person installing Counter. You can install it on 
 
 - **Windows 10 or Windows 11.**
 - **No admin rights needed.** Counter installs for you only, and never asks for an administrator.
-- **The installer:** `Counter-Setup-1.0.0.exe`, or a later version. Nothing else needs installing first: Counter brings its own copy of Python, kept to itself, which doesn't touch any other Python on the computer.
+- **The installer:** `Counter-Setup-1.0.1.exe`, or a later version. Nothing else needs installing first: Counter brings its own copy of Python, kept to itself, which doesn't touch any other Python on the computer.
 
 ## WebView2
 
@@ -32,14 +32,14 @@ The one exception is WebView2. When WebView2 is missing and you say **Yes**, Cou
 When you run the installer, Windows may show **"Windows protected your PC"**. This appears because the installer isn't code-signed, so Windows doesn't recognise who made it. It doesn't mean anything was found wrong with it.
 
 1. Click **More info**.
-2. Check that the app is `Counter-Setup-1.0.0.exe`.
+2. Check that the app is `Counter-Setup-1.0.1.exe`.
 3. Click **Run anyway**.
 
 **If Windows says "Smart App Control blocked an app that may be unsafe"** instead, there is no **Run anyway**. Smart App Control (in **Windows Security → App & browser control**) blocks unsigned apps it doesn't yet know. Ask whoever looks after the computer: Counter can be installed only once Smart App Control is turned off, or on a computer where it is off. Turning it off can't be undone without reinstalling Windows, so it's their decision.
 
 ## Installing on this computer
 
-Run `Counter-Setup-1.0.0.exe`, then:
+Run `Counter-Setup-1.0.1.exe`, then:
 
 1. **Licence:** read it, choose **I accept the agreement**, and click **Next**. It covers Counter, the software it includes, and Microsoft's terms for WebView2.
 2. **Where to install:** choose **On this computer, for you**.
@@ -76,7 +76,7 @@ If you didn't make either shortcut, open Counter's folder (`%LOCALAPPDATA%\Progr
 
 A USB install keeps Counter and everything it uses on the drive, so you can carry it to another computer and run it there.
 
-1. Plug in the USB drive and run `Counter-Setup-1.0.0.exe`.
+1. Plug in the USB drive and run `Counter-Setup-1.0.1.exe`.
 2. **Where to install:** choose **On a USB drive**.
 3. **Folder:** the installer suggests `Counter` on the first USB drive it finds, for example `E:\Counter`. Click **Browse…** to choose another drive or folder.
 4. **Install**, then **Finish**. The installer asks no shortcut questions, and writes nothing to the computer: no Start menu entry, no desktop shortcut, no Installed apps entry.
