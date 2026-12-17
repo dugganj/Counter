@@ -116,10 +116,10 @@ jobs:
           cmd /d /c "Build.bat app < NUL"
           if ($LASTEXITCODE) { throw "Building the program folder failed" }
 
-      - name: Gather the program files nobody has signed
+      - name: Gather Counter's own program files to sign
         if: env.SIGNED == 'true'
         run: |
-          & $env:PY Release.py copy-unsigned dist/Counter build/to-sign
+          & $env:PY Release.py copy-own dist/Counter build/to-sign
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Store the program files to sign
@@ -186,7 +186,7 @@ jobs:
         if: env.SIGNED == 'true'
         run: Copy-Item "build/signed-installer/Counter-Setup-$env:VERSION.exe" $env:INSTALLER -Force
 
-      - name: Check every file is signed
+      - name: Check Counter's own files are signed
         if: env.SIGNED == 'true'
         run: |
           & $env:PY Release.py check-signatures --folder dist/Counter --file $env:INSTALLER

@@ -35,11 +35,22 @@ RunCounter.bat
 3. Once it's merged, the owner pushes a tag on `main`, such as `v1.0.0`. Nobody else can push a release tag.
 4. The **Release** workflow tests Counter, installs and uninstalls a test copy, builds the installer and attaches the installer to a **draft** release. Check the draft, then publish it by hand.
 
-Releases are unsigned until signing is set up, and say so.
+Releases are unsigned until signing is set up, and say so. The [Code signing policy](#code-signing-policy) says how signing will work.
 
 ## Codes in the comments
 
 Codes in comments such as `S10.26`, `D8.2` and `#35`, and "step 8", refer to the requirements, decisions, issues and steps of Counter's development before it was public. They aren't issues in this repository. Version numbers in comments, such as `10.0.2`, are from that time too: the numbering started again at 1.0.0 with the first public release.
+
+## Code signing policy
+
+Releases aren't signed yet. Counter is meant to use SignPath Foundation's free code signing for open source projects. Once SignPath Foundation has accepted it, this will apply to every release:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+- **Committers and reviewers:** [dugganj](https://github.com/dugganj), who reviews every change to `main`. [TSdugganj](https://github.com/TSdugganj) proposes changes as pull requests.
+- **Approver:** [dugganj](https://github.com/dugganj), who approves each signing by hand.
+- **What is signed:** `Counter.exe` and the installer, built from this repository by its release workflow on GitHub's machines. The libraries Counter carries come from their own projects and are never signed as Counter's.
+- **Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. See [Privacy](#privacy).
 
 ## Privacy
 

@@ -95,6 +95,8 @@ class TestReleaseNotes(unittest.TestCase):
         self.assertEqual(rl.releaseTitle("1.2.3", True), "Counter 1.2.3")
         signed = rl.releaseNotes(self.repo, "1.2.3", "dummy-owner/Counter", "v1.2.3", True)
         self.assertNotIn("unsigned", signed.lower())
+        self.assertIn("certificate by [SignPath Foundation]", signed)
+        self.assertIn("https://github.com/dummy-owner/Counter#code-signing-policy", signed)
 
     def testLastSectionRunsToTheEnd(self):
         self.assertEqual(rl.versionSection("# Changelog\n\n## 1.2.3\n\n- Last one.\n", "1.2.3"), "- Last one.")
@@ -111,7 +113,7 @@ class TestReleaseNotes(unittest.TestCase):
 
 
 class TestSignatureCheck(unittest.TestCase):
-    # A folder with a file signed by someone other than Microsoft (Anaconda's python.exe), one signed by Microsoft (the Visual C++ runtime) and one nobody signed (a pandas extension module).
+    # A program folder whose Counter.exe stands for a signed one (it's Anaconda's signed python.exe), with a library signed by Microsoft (the Visual C++ runtime) and one nobody signed (a pandas extension module).
     @classmethod
     def setUpClass(cls):
         prefix = Path(sys.prefix)
@@ -126,7 +128,7 @@ class TestSignatureCheck(unittest.TestCase):
     def setUp(self):
         self.folder = tu.newDataDir() / "Counter"
         (self.folder / "_internal" / "pandas").mkdir(parents=True)
-        shutil.copy2(self.signedSource, self.folder / "Signed.exe")
+        shutil.copy2(self.signedSource, self.folder / "Counter.exe")
         shutil.copy2(self.microsoftSource, self.folder / "_internal" / "vcruntime140.dll")
         shutil.copy2(self.unsignedSource, self.folder / "_internal" / "pandas" / "unsigned.pyd")
         (self.folder / "_internal" / "notes.txt").write_text("Not a program file.", encoding="utf-8")
@@ -134,44 +136,54 @@ class TestSignatureCheck(unittest.TestCase):
     def testSignaturesAreRead(self):
         table = rl.signatures(rl.signableFiles(self.folder)).assign(name=lambda x: x["path"].map(lambda y: Path(y).name))
         statuses = dict(zip(table["name"], table["status"]))
-        self.assertEqual(statuses, {"Signed.exe": "Valid", "vcruntime140.dll": "Valid", "unsigned.pyd": "NotSigned"})
+        self.assertEqual(statuses, {"Counter.exe": "Valid", "vcruntime140.dll": "Valid", "unsigned.pyd": "NotSigned"})
         signers = dict(zip(table["name"], table["signer"].map(rl.signedBy)))
         self.assertIn("Microsoft", signers["vcruntime140.dll"])
-        self.assertIn("Anaconda", signers["Signed.exe"])
+        self.assertIn("Anaconda", signers["Counter.exe"])
 
-    def testOneUnsignedFileStopsTheRelease(self):
-        with self.assertLogs(level="ERROR") as logs:
-            with self.assertRaisesRegex(rl.ReleaseError, "1 of 3 files aren't validly signed"):
-                rl.checkSignatures([self.folder], [])
-        self.assertEqual(len(logs.output), 1)
-        self.assertIn("unsigned.pyd", logs.output[0])
-
-    def testAFolderOfSignedFilesPasses(self):
-        (self.folder / "_internal" / "pandas" / "unsigned.pyd").unlink()
+    def testAnUnsignedLibraryIsAllowed(self):
         with self.assertLogs(level="INFO") as logs:
-            table = rl.checkSignatures([self.folder], [self.folder / "Signed.exe"])
-        self.assertEqual(len(table), 3)
+            table = rl.checkSignatures(self.folder, [self.signedSource])
+        self.assertEqual(len(table), 4)
+        self.assertEqual(table["own"].sum(), 2)
         self.assertTrue(any(map(lambda x: "signed by Microsoft" in x, logs.output)))
+        self.assertTrue(any(map(lambda x: "a library its project didn't sign" in x and "unsigned.pyd" in x, logs.output)))
+
+    def testAnUnsignedCounterStopsTheRelease(self):
+        shutil.copy2(self.unsignedSource, self.folder / "Counter.exe")
+        with self.assertLogs(level="ERROR") as logs:
+            with self.assertRaisesRegex(rl.ReleaseError, "1 of 4 files aren't signed as they must be"):
+                rl.checkSignatures(self.folder, [self.signedSource])
+        self.assertIn("Counter.exe", logs.output[0])
 
     def testAnUnsignedInstallerStopsTheRelease(self):
-        (self.folder / "_internal" / "pandas" / "unsigned.pyd").unlink()
         installer = tu.newDataDir() / "Counter-Setup-1.2.3.exe"
         shutil.copy2(self.unsignedSource, installer)
-        with self.assertLogs(level="ERROR"):
-            with self.assertRaisesRegex(rl.ReleaseError, "1 of 3"):
-                rl.checkSignatures([self.folder], [installer])
+        with self.assertLogs(level="ERROR") as logs:
+            with self.assertRaisesRegex(rl.ReleaseError, "1 of 4"):
+                rl.checkSignatures(self.folder, [installer])
+        self.assertIn("Counter-Setup-1.2.3.exe", logs.output[0])
 
-    def testNothingToCheckStops(self):
-        with self.assertRaisesRegex(rl.ReleaseError, "no files to check"):
-            rl.checkSignatures([tu.newDataDir()], [])
+    def testAChangedSignedLibraryStopsTheRelease(self):
+        library = self.folder / "_internal" / "vcruntime140.dll"
+        data = bytearray(library.read_bytes())
+        data[len(data) // 2] ^= 0xFF
+        library.write_bytes(data)
+        with self.assertLogs(level="ERROR") as logs:
+            with self.assertRaisesRegex(rl.ReleaseError, "1 of 4"):
+                rl.checkSignatures(self.folder, [self.signedSource])
+        self.assertIn("vcruntime140.dll", logs.output[0])
 
-    def testOnlyUnsignedFilesGoToSigning(self):
-        # S11.8: files someone else signed are left as they are; only the unsigned ones are sent to SignPath, at their places.
+    def testNoCounterStops(self):
+        with self.assertRaisesRegex(rl.ReleaseError, "Counter.exe isn't in"):
+            rl.checkSignatures(tu.newDataDir(), [])
+
+    def testOnlyCountersOwnFilesGoToSigning(self):
+        # SignPath Foundation's terms: other projects' libraries are never signed as Counter's, signed or not.
         target = tu.newDataDir() / "to-sign"
-        files = rl.copyUnsigned(self.folder, target)
-        self.assertEqual(list(map(lambda x: x.name, files)), ["unsigned.pyd"])
+        rl.copyOwn(self.folder, target)
         sent = sorted(map(lambda x: x.relative_to(target).as_posix(), filter(lambda x: x.is_file(), target.rglob("*"))))
-        self.assertEqual(sent, ["_internal/pandas/unsigned.pyd"])
+        self.assertEqual(sent, ["Counter.exe"])
 
     def testSignedFilesGoBackInPlace(self):
         signed = tu.newDataDir()

@@ -23,6 +23,9 @@ CHANGELOG = "CHANGELOG.md"
 VERSION_LINE = re.compile(r'^VERSION = "(\d+\.\d+\.\d+)"$', re.M)
 TAG = re.compile(r"v(\d+\.\d+\.\d+)")
 SIGNABLE_SUFFIXES = (".exe", ".dll", ".pyd")
+# The program files built from this repository. SignPath Foundation's terms allow signing only a project's own files: the libraries Counter carries stay as their own projects published them.
+OWN_FILES = ("Counter.exe",)
+SIGNED_NOTE = "Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). See the [Code signing policy]({policy})."
 INSTALL_GUIDE = "counter/docs/Install.md"
 UNSIGNED_NOTE = "**This installer is unsigned.** Windows may warn about it, and with Smart App Control on it may refuse to run it. The install guide explains what to do."
 SIGNATURE_SCRIPT = """
@@ -86,8 +89,7 @@ def releaseNotes(repoDir, version, repo, tag, signed):
     section = versionSection((repoDir / CHANGELOG).read_text(encoding="utf-8"), version)
     guide = f"https://github.com/{repo}/blob/{tag}/{INSTALL_GUIDE}"
     parts = [f"## What's new in Counter {version}", section, "## Installing", f"Download `Counter-Setup-{version}.exe` below and run it. The [install guide]({guide}) explains each question."]
-    if not signed:
-        parts.append(UNSIGNED_NOTE)
+    parts.append(SIGNED_NOTE.format(policy=f"https://github.com/{repo}#code-signing-policy") if signed else UNSIGNED_NOTE)
     ret = "\n\n".join(parts) + "\n"
     return ret
 
@@ -124,17 +126,19 @@ def signedBy(subject):
     return ret
 
 
-def unsignedFiles(folder):
-    table = signatures(signableFiles(folder))
-    ret = list(map(Path, table[table["status"] != "Valid"]["path"]))
+def ownFiles(folder):
+    ret = list(map(lambda x: folder / x, OWN_FILES))
+    missing = list(filter(lambda x: not x.is_file(), ret))
+    if missing:
+        raise ReleaseError(f"{missing[0].name} isn't in {folder}")
     return ret
 
 
-def copyUnsigned(folder, target):
-    # What SignPath is asked to sign: only the files nobody has signed, at their places in the folder (S11.7, S11.8).
-    files = unsignedFiles(folder)
+def copyOwn(folder, target):
+    # What SignPath is asked to sign: only Counter's own files, at their places in the folder.
+    files = ownFiles(folder)
     for path in files:
-        destination = target / path.relative_to(folder.resolve())
+        destination = target / path.relative_to(folder)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, destination)
     ret = files
@@ -152,22 +156,20 @@ def putBack(signedDir, folder):
     return ret
 
 
-def checkSignatures(folders, files):
-    paths = []
-    for folder in folders:
-        paths.extend(signableFiles(folder))
-    paths.extend(files)
-    table = signatures(paths).assign(signer=lambda x: x["signer"].map(signedBy))
-    bad = table[table["status"] != "Valid"]
+def checkSignatures(folder, files):
+    # Counter's own files and the installer must be signed. A library may be unsigned, as its project published it, but a signature that doesn't hold stops the release.
+    own = set(map(lambda x: str(Path(x).resolve()), [*ownFiles(folder), *files]))
+    table = signatures([*signableFiles(folder), *files]).assign(signer=lambda x: x["signer"].map(signedBy), own=lambda x: x["path"].isin(own))
     for row in table[table["status"] == "Valid"].itertuples():
         logging.info(f"signed by {row.signer}: {row.path}")
+    for row in table[~table["own"] & (table["status"] == "NotSigned")].itertuples():
+        logging.info(f"a library its project didn't sign: {row.path}")
+    bad = table[(table["status"] != "Valid") & (table["own"] | (table["status"] != "NotSigned"))]
     for row in bad.itertuples():
         logging.error(f"not validly signed ({row.status}): {row.path}")
     ret = table
-    if len(table) == 0:
-        raise ReleaseError("the signature check found no files to check")
     if len(bad):
-        raise ReleaseError(f"{len(bad)} of {len(table)} files aren't validly signed; the release stops")
+        raise ReleaseError(f"{len(bad)} of {len(table)} files aren't signed as they must be; the release stops")
     return ret
 
 
@@ -187,14 +189,14 @@ def parseArgs(argv):
     notes.add_argument("--repo", required=True, help="owner/name on GitHub")
     notes.add_argument("--out", required=True)
     notes.add_argument("--unsigned", action="store_true")
-    unsigned = commands.add_parser("copy-unsigned", help="copy the files nobody has signed, keeping their places")
-    unsigned.add_argument("folder")
-    unsigned.add_argument("target")
+    own = commands.add_parser("copy-own", help="copy Counter's own program files, keeping their places")
+    own.add_argument("folder")
+    own.add_argument("target")
     back = commands.add_parser("put-back", help="copy signed files back into the program folder")
     back.add_argument("signed")
     back.add_argument("folder")
-    check = commands.add_parser("check-signatures", help="check every program file and the installer are validly signed")
-    check.add_argument("--folder", action="append", default=[])
+    check = commands.add_parser("check-signatures", help="check Counter's own files and the installer are validly signed")
+    check.add_argument("--folder", required=True)
     check.add_argument("--file", action="append", default=[])
     ret = parser.parse_args(argv)
     return ret
@@ -210,15 +212,15 @@ def run(args):
         signed = not args.unsigned
         Path(args.out).write_text(releaseNotes(REPO_DIR, version, args.repo, args.tag, signed), encoding="utf-8")
         print(releaseTitle(version, signed))
-    elif args.command == "copy-unsigned":
-        files = copyUnsigned(Path(args.folder).resolve(), Path(args.target).resolve())
+    elif args.command == "copy-own":
+        files = copyOwn(Path(args.folder).resolve(), Path(args.target).resolve())
         logging.info(f"{len(files)} files to sign, copied to {args.target}")
     elif args.command == "put-back":
         files = putBack(Path(args.signed).resolve(), Path(args.folder).resolve())
         logging.info(f"{len(files)} signed files put back in {args.folder}")
     else:
-        table = checkSignatures(list(map(Path, args.folder)), list(map(Path, args.file)))
-        logging.info(f"all {len(table)} files are validly signed")
+        table = checkSignatures(Path(args.folder).resolve(), list(map(Path, args.file)))
+        logging.info(f"all {int(table['own'].sum())} of Counter's own files are validly signed")
 
 
 def main():
