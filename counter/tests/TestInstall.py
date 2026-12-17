@@ -307,6 +307,11 @@ class TestAppUserModelId(InstallCase):
         self.assertEqual(script.count('AppUserModelID: "{#AppUserModelId}"'), 3)
         self.assertIn(f'#define RunningMutex "{mn.RUNNING_MUTEX}"', script)
 
+    def testTheFolderPageAlwaysShows(self):
+        # With Counter already installed, Inno Setup's default would hide the folder page, which the USB choice needs.
+        script = (tu.APP_DIR / "installer" / "Counter.iss").read_text(encoding="utf-8")
+        self.assertIn("DisableDirPage=no", script.splitlines())
+
     def testTheUninstallerKnowsWhichJournalEntriesAreUnsavedChanges(self):
         script = (tu.APP_DIR / "installer" / "Counter.iss").read_text(encoding="utf-8")
         changes = list(filter(lambda x: x not in jn.QUIET_OPS, jn.CHANGE_OPS))

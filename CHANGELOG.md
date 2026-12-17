@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- The installer always asks which folder to use. Before, if Counter was already installed on the computer, choosing **On a USB drive** skipped that question: Setup used the first USB drive it found, or stopped with an error if it found none.
+- Counter itself works as it did in 1.0.1. The installer updates 1.0.0 and 1.0.1, and keeps your settings and profiles.
+
 ## 1.0.1
 
 - Counter is now published by SAV Innovations, Inc., which also holds its copyright. The licence is the same, the Apache License 2.0.

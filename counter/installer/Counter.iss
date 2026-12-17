@@ -46,6 +46,8 @@ DefaultDirName={autopf}\{#AppName}
 DisableProgramGroupPage=yes
 DefaultGroupName={#AppName}
 UsePreviousAppDir=yes
+; Inno Setup's default hides the folder page when Counter is already installed. The USB choice needs it: without it, the folder could be blank or a drive nobody chose.
+DisableDirPage=no
 UsePreviousTasks=yes
 DirExistsWarning=no
 ; S10.16: a USB install writes nothing to the computer: no uninstaller and no Installed apps entry.
