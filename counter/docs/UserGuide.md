@@ -479,7 +479,7 @@ If anything like this applies, Counter tells you in a message after it opens the
 
 **A header that differs only in capitals.** If the file has a column `normal` and your profile has `Normal`, Counter asks **The same column?** before opening: **Yes, the same column** renames the file's column to your profile's name and keeps its values; **No, keep both** keeps `normal` greyed out and adds `Normal`; **Cancel** doesn't open the file.
 
-**Files from Counter 4.** If a profile from Counter 4 had a column called RecordID or SessionID, Counter renamed it, for example to `RecordID (profile)`, because it fills in those columns itself. When you open a data file from that time (one without a metadata file), its column of the old name is renamed to match, so its counts stay counts. The message after opening says so.
+**Files from early test versions.** If a profile from an early test version of Counter had a column called RecordID or SessionID, Counter renamed it, for example to `RecordID (profile)`, because it fills in those columns itself. When you open a data file from that time (one without a metadata file), its column of the old name is renamed to match, so its counts stay counts. The message after opening says so.
 
 ## Sharing profiles
 
@@ -520,7 +520,7 @@ Counter also asks first when:
 - a key in the file is **not on all keyboards** or **may not work where Right Alt is AltGr (most European layouts)**, as the editor warns
 - the profile is the one you are counting with and a file is open: the file's columns change exactly as if you had changed them in the editor (renamed columns are renamed in the file, removed ones are greyed out)
 - a section of your own would become a read-only section from your lab, even if it's exactly the same as yours: you could then change it only by making a personal copy
-- **The same column, renamed?** Profiles made before Counter 8 numbered new columns col1, col2 and so on, so two profiles can use the same number for different columns. If a column in the file has the same number as a column of yours with another name, Counter asks whether it is the same column, renamed. **Yes, it was renamed** imports it under the new name, and everything that used the column follows it. **No, they're different** imports nothing: import into a new profile instead. Columns made from Counter 8 on have numbers that are never shared, so this question doesn't come up for them.
+- **The same column, renamed?** Profiles made in early test versions of Counter numbered new columns col1, col2 and so on, so two profiles can use the same number for different columns. If a column in the file has the same number as a column of yours with another name, Counter asks whether it is the same column, renamed. **Yes, it was renamed** imports it under the new name, and everything that used the column follows it. **No, they're different** imports nothing: import into a new profile instead. Columns made since then have numbers that are never shared, so this question doesn't come up for them.
 
 Counter refuses to import:
 
@@ -624,7 +624,7 @@ Counter keeps this choice for you alone, in your own Windows account (see "When 
 
 ### Giving Help F1 in your own profiles
 
-The example profiles open Help with **F1**, as other Windows programs do. Profiles you made before Counter 9 keep the keys you gave them, so Help may have no key there. To add F1:
+The example profiles open Help with **F1**, as other Windows programs do. Profiles you made in an earlier test version keep the keys you gave them, so Help may have no key there. To add F1:
 
 1. Click the **Keys and profiles** tab and choose your profile in **Profile to edit**.
 2. In the commands, find **Show the user guide** and click **Add…** (see [Assigning a key](#assigning-a-key)).

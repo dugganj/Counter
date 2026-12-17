@@ -66,7 +66,7 @@ def versionSection(changelog, version):
 def checkTag(tag, repoDir=REPO_DIR):
     found = TAG.fullmatch(tag)
     if not found:
-        raise ReleaseError(f"the tag {tag} isn't a version tag: release tags look like v11.0.0")
+        raise ReleaseError(f"the tag {tag} isn't a version tag: release tags look like v1.0.0")
     version = codeVersion(repoDir)
     if found.group(1) != version:
         raise ReleaseError(f"the tag {tag} doesn't match Counter's version, {version}, in {VERSION_FILE}. Tag v{version}, or change VERSION and the {CHANGELOG} heading first")

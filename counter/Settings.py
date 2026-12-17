@@ -69,7 +69,7 @@ def checkFormat(data, newest):
         raise ValueError("the file doesn't hold a JSON object")
     version = data.get("format")
     if version is None:
-        raise ValueError("it wasn't written by Counter 3 or later, perhaps by another program")
+        raise ValueError("it has no format number, so it may come from another program or a very early test version of Counter")
     if not isinstance(version, int) or isinstance(version, bool) or version < 1:
         raise ValueError(f"its format number, {version!r}, isn't one Counter knows")
     if version > newest:
