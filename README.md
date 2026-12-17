@@ -1,5 +1,7 @@
 # Counter
 
+**A utility for tallying cell morphologies at the microscope**
+
 Counter is a Windows app for classifying cells while you look down a microscope. You press one key for each cell. Counter keeps the count for each category, works out totals and percentages, and tells you when you reach your target.
 
 - **Your own keys, categories and calculated columns,** kept in profiles that can be shared as files.
@@ -47,4 +49,4 @@ Counter sends nothing anywhere. It doesn't collect or send information about its
 
 ## Licence
 
-Counter is under the [Apache License, Version 2.0](LICENSE). Copyright 2026 Tetra Soft. See [`LICENSES.md`](LICENSES.md) for the software the installer includes, and [`CONTRIBUTING.md`](CONTRIBUTING.md) to contribute.
+Counter is under the [Apache License, Version 2.0](LICENSE). Copyright 2026 SAV Innovations, Inc. See [`LICENSES.md`](LICENSES.md) for the software the installer includes, and [`CONTRIBUTING.md`](CONTRIBUTING.md) to contribute.

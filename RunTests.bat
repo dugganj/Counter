@@ -1,5 +1,5 @@
 @echo off
-rem SPDX-FileCopyrightText: 2026 Tetra Soft
+rem SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 rem SPDX-License-Identifier: Apache-2.0
 rem Usage: RunTests.bat [windows] [install]   Runs Counter's tests in the CounterPort conda environment.
 rem Add "windows" to also run the tests that open app windows.

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Tetra Soft
+# SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 # SPDX-License-Identifier: Apache-2.0
 import atexit
 import copy
@@ -37,12 +37,12 @@ import TextRules as tr
 import Utils as ut
 import WebView2 as wv
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 APP_USER_MODEL_ID = "SAV.Counter.Port"
 # S10.14: the installed Counter's shortcuts carry this ID too, so a pinned Counter and a running one are the same taskbar button.
-INSTALLED_APP_USER_MODEL_ID = "TetraSoft.Counter"
+INSTALLED_APP_USER_MODEL_ID = "SAVInnovations.Counter"
 # S10.9: a built Counter holds this mutex while it runs, so the installer and the uninstaller can ask for it to be closed first. They never close it themselves.
-RUNNING_MUTEX = "TetraSoft.Counter.Running"
+RUNNING_MUTEX = "SAVInnovations.Counter.Running"
 INDEX_FILE = ut.APP_DIR / "ui" / "index.html"
 WINDOW_SIZE = (1280, 780)
 MIN_WINDOW_SIZE = (900, 600)

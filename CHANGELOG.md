@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Counter is now published by SAV Innovations, Inc., which also holds its copyright. The licence is the same, the Apache License 2.0.
+- Counter itself works as it did in 1.0.0. The installer updates 1.0.0 and keeps your settings and profiles.
+
 ## 1.0.0
 
 - The first public release, under the Apache License 2.0.

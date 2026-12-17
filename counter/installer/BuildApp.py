@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Tetra Soft
+# SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 # SPDX-License-Identifier: Apache-2.0
 import argparse
 import importlib.metadata
@@ -23,7 +23,7 @@ import Utils as ut
 INSTALLER_DIR = Path(__file__).resolve().parent
 REPO_DIR = APP_DIR.parent
 APP_NAME = "Counter"
-PUBLISHER = "Tetra Soft"
+PUBLISHER = "SAV Innovations, Inc."
 DESCRIPTION = "Counter, a cell counter for the microscope"
 ICON_FILE = INSTALLER_DIR / "Counter.ico"
 COUNTER_LICENCE = REPO_DIR / "LICENSE"

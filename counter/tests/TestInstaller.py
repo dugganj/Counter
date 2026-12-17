@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 Tetra Soft
+# SPDX-FileCopyrightText: 2026 SAV Innovations, Inc.
 # SPDX-License-Identifier: Apache-2.0
 import ctypes
 import os
@@ -198,7 +198,7 @@ class TestInstaller(unittest.TestCase):
         entry = uninstallValues(TEST_APP_ID)
         self.assertEqual(entry["DisplayName"], TEST_APP_NAME)
         self.assertEqual(entry["DisplayVersion"], mn.VERSION)
-        self.assertEqual(entry["Publisher"], "Tetra Soft")
+        self.assertEqual(entry["Publisher"], "SAV Innovations, Inc.")
         self.assertEqual(Path(entry["InstallLocation"]), folder)
         self.assertUserFilesUntouched()
 
